@@ -18,7 +18,7 @@
       "tools": [
         "compare_links"
       ],
-      "latencyMs": 827
+      "latencyMs": 656
     },
     {
       "case": "en_next_steps",
@@ -32,7 +32,7 @@
       "tools": [
         "suggest_next_steps"
       ],
-      "latencyMs": 407
+      "latencyMs": 313
     },
     {
       "case": "en_absent_case",
@@ -60,7 +60,7 @@
       "tools": [
         "profile_entity"
       ],
-      "latencyMs": 327
+      "latencyMs": 281
     },
     {
       "case": "en_no_legal",
@@ -74,7 +74,7 @@
       "tools": [
         "compare_links"
       ],
-      "latencyMs": 704
+      "latencyMs": 328
     },
     {
       "case": "en_with_legal",
@@ -89,7 +89,7 @@
         "compare_links",
         "legal_guidance"
       ],
-      "latencyMs": 764
+      "latencyMs": 328
     },
     {
       "case": "ta_query",
@@ -103,7 +103,7 @@
       "tools": [
         "suggest_next_steps"
       ],
-      "latencyMs": 844
+      "latencyMs": 311
     },
     {
       "case": "tanglish_query",
@@ -118,7 +118,7 @@
         "profile_entity",
         "suggest_next_steps"
       ],
-      "latencyMs": 734
+      "latencyMs": 531
     }
   ]
 }

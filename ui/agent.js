@@ -10,7 +10,8 @@ const AGENT_CHIPS=[
 ]
 function agentBadgeHTML(){
  if(!Api.app)return '<span class="agent-pill off">Standalone file mode · run Start-KAVAL for live agent</span>'
- if(!agentStatus)return '<span class="agent-pill off">Checking local AI…</span>'
+ if(!agentStatus)return '<span class="agent-pill off">Checking AI status…</span>'
+ if(agentStatus.available&&agentStatus.inferenceTarget==='remote-kaggle-synthetic')return `<span class="agent-pill warn">Remote synthetic GPU · ${e(agentStatus.model)} (${e(agentStatus.digest||'remote')}) — do NOT use real complaints</span>`
  if(agentStatus.available)return `<span class="agent-pill on">Local AI ready · ${e(agentStatus.model)} (${e(agentStatus.digest||'local')})</span>`
  return '<span class="agent-pill warn">Deterministic rules mode · local Ollama off (no AI verdict)</span>'
 }
@@ -19,7 +20,7 @@ function agentMessagesHTML(){
  return agentHistory.map(m=>{
   const isUser=m.role==='user',meta=m.meta||{},cit=meta.citations||{}
   const roles=(meta.roles||[]).map(r=>`<span class="agent-tag">${e(r)}</span>`).join('')
-  const mode=meta.mode?`<span class="agent-tag mode">${e(meta.mode==='local-ai'?'AI: '+(meta.model||'local'):'Rules fallback')}</span>`:''
+  const mode=meta.mode?`<span class="agent-tag mode">${e(meta.mode==='remote-kaggle-synthetic'?'Remote GPU (synthetic): '+(meta.model||'ollama'):meta.mode==='local-ai'?'AI: '+(meta.model||'local'):'Rules fallback')}</span>`:''
   const grounded=cit.grounded?.length?`<span class="agent-tag ok">${e(cit.grounded.length)} grounded citation${cit.grounded.length===1?'':'s'}</span>`:''
   const bad=cit.ungrounded?.length?`<span class="agent-tag bad">${e(cit.ungrounded.length)} ungrounded: ${e(cit.ungrounded.join(', '))}</span>`:''
   const tools=(meta.tools||[]).length?`<details class="agent-trace"><summary>Tool trace (${meta.callsUsed||meta.tools.length}/${meta.maxCalls||3} calls · ${meta.latencyMs||0} ms)</summary><ul>${meta.tools.map(t=>`<li><b>${e(t.role||'')}</b> · <code>${e(t.tool)}</code> (${e(t.seconds)}s)${t.error?' — <span class="red">'+e(t.error)+'</span>':''}</li>`).join('')}</ul>${meta.fallbackReason?'<p class="soft">Fallback: '+e(meta.fallbackReason)+'</p>':''}</details>`:''
@@ -29,8 +30,10 @@ function agentMessagesHTML(){
 }
 function agentTriageHTML(){
  if(!agentTriage)return ''
- const r=agentTriage.roles,ex=r.extraction,co=r.correlation,pg=r.profiling_guidance
- return `<section class="panel agent-brief"><h3>4-Role Batch Triage Brief</h3><p class="soft">${e(agentTriage.disclaimer)} · SHA-256 <code>${e(agentTriage.fingerprint.slice(0,16))}…</code></p>
+ const r=agentTriage.roles,ex=r.extraction,co=r.correlation,pg=r.profiling_guidance,cit=agentTriage.citations||{}
+ const modeLabel=agentTriage.mode==='remote-kaggle-synthetic'?'Remote GPU (synthetic): '+(agentTriage.model||''):agentTriage.mode==='local-ai'?'AI: '+(agentTriage.model||''):'Deterministic rules summary'
+ return `<section class="panel agent-brief"><h3>4-Role Batch Triage Brief</h3><p class="soft">${e(agentTriage.disclaimer)} · ${e(modeLabel)} · SHA-256 <code>${e(agentTriage.fingerprint.slice(0,16))}…</code></p>
+ ${agentTriage.executiveSummary?`<pre class="agent-text" style="margin:8px 0">${e(agentTriage.executiveSummary)}</pre><div class="agent-meta">${cit.grounded?.length?`<span class="agent-tag ok">${e(cit.grounded.length)} grounded</span>`:''}${cit.ungrounded?.length?`<span class="agent-tag bad">${e(cit.ungrounded.length)} ungrounded: ${e(cit.ungrounded.join(', '))}</span>`:''}</div>`:''}
  <div class="agent-grid">
   <div><b>1 · Extraction</b><p>${e(ex.complaints)} complaints · ${e(ex.byPriority.High)} High · ${e(ex.byPriority.Review)} Review · ${e(ex.uniqueSites)} unique sites · ${e(ex.spokenCluesToConfirm.length)} with unconfirmed spoken/Tamil clues</p></div>
   <div><b>2 · Correlation</b><p>${e(co.campaigns)} campaigns · ${e(co.openDisagreements)} open disagreements (${e(co.seriousDisagreements.length)} serious)</p></div>

@@ -165,7 +165,7 @@ return {
  agentStatus:()=>call('agent/status'),
  agentMessages:(batchId,caseId='')=>call('agent/messages'+query({batchId,caseId})),
  agentAsk:(batchId,question,caseId='',useAi=true)=>post('agent/ask',{batchId,question,caseId,useAi}),
- agentTriage:(batchId,useAi=false)=>post('agent/triage',{batchId,useAi}),
+ agentTriage:(batchId,useAi=true)=>post('agent/triage',{batchId,useAi}),
  agentClear:(batchId,caseId='')=>post('agent/clear',{batchId,caseId}),
  agentProfile:value=>call('agent/profile'+query({value}))
 }})()

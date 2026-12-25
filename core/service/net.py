@@ -1,6 +1,6 @@
 """The only way out of KAVAL. A site check on a real address goes through this small gate on this computer.
 The gate looks a name up once, refuses anything that is not a public address, and keeps a list of who was contacted."""
-import asyncio,hashlib,http.client,ipaddress,json,os,re,socket,ssl,time,urllib.error,urllib.request,zlib
+import asyncio,hashlib,http.client,ipaddress,json,os,re,secrets,socket,ssl,struct,time,urllib.error,urllib.request,zlib
 from datetime import datetime,timezone
 from urllib.parse import urlsplit
 PORTS={80,443,8000,8080,8443,8888};MOST=60_000_000;LINES=400
@@ -102,7 +102,13 @@ def _registry(tld):
     if tld in ASK: return ASK[tld]
     if time.time()-_book['at']>86400:
         d=_json('https://data.iana.org/rdap/dns.json',6);_book.update(at=time.time(),map={t.lower():next((u for u in urls if u.startswith('https:')),'') for ts,urls in d['services'] for t in ts})
-    return _book['map'].get(tld,'')
+    base=_book['map'].get(tld,'')
+    if not base: return ''
+    u=urlsplit(base)
+    if u.scheme!='https' or not u.hostname: return ''
+    try: public(u.hostname,u.port or 443)
+    except Refused: return ''
+    return base
 def _day(text):
     try: when=datetime.fromisoformat(re.sub(r'\.\d+','',text).replace('Z','+00:00'));return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
     except (ValueError,TypeError,AttributeError): return None
@@ -135,11 +141,116 @@ def registration(name,free=False):
         return read_registration(_json(base.rstrip('/')+'/domain/'+name,7),urlsplit(base).hostname)
     except urllib.error.HTTPError as x: return no('How old the site is. The registry does not know this name.' if x.code==404 else 'How old the site is. The registry did not answer.')
     except (OSError,ValueError,KeyError,TypeError,IndexError): return no('How old the site is. The registry did not answer.')
-# ---- The address book of the internet (DNS), asked through Windows itself, so nobody new sees the question ----
+# ---- The address book of the internet (DNS): native Windows API, or dnspython / RFC 1035 /etc/resolv.conf on Linux/macOS ----
 KIND={'NS':2,'CNAME':5,'MX':15,'TXT':16}
+def _dns_nameservers():
+    out=[]
+    try:
+        for line in open('/etc/resolv.conf',encoding='utf-8',errors='ignore'):
+            parts=line.split('#',1)[0].split(';')[0].split()
+            if len(parts)>=2 and parts[0]=='nameserver':
+                try: out.append(str(ipaddress.ip_address(parts[1].split('%',1)[0])))
+                except ValueError: pass
+    except OSError: pass
+    return out[:4]
+def _dns_encode_name(name):
+    out=bytearray()
+    for label in name.strip('.').split('.'):
+        b=label.encode('ascii')
+        if not 1<=len(b)<=63: raise ValueError('bad label')
+        out.append(len(b));out.extend(b)
+    out.append(0);return bytes(out)
+def _dns_decode_name(pkt,offset):
+    labels=[];pos=offset;jumped=False;end=offset;seen=set()
+    for _ in range(32):
+        if pos>=len(pkt) or pos in seen: return '',end
+        seen.add(pos);length=pkt[pos]
+        if length==0:
+            if not jumped: end=pos+1
+            return '.'.join(labels).lower().rstrip('.'),end
+        if (length&0xC0)==0xC0:
+            if pos+1>=len(pkt): return '',end
+            ptr=((length&0x3F)<<8)|pkt[pos+1]
+            if not jumped: end=pos+2
+            pos=ptr;jumped=True;continue
+        if pos+1+length>len(pkt): return '',end
+        labels.append(pkt[pos+1:pos+1+length].decode('ascii','replace'));pos+=1+length
+    return '',end
+def _dns_parse_response(pkt,txid,kind):
+    if len(pkt)<12: return None
+    rid,flags,qdcount,ancount=struct.unpack('!HHHH',pkt[:8])
+    if rid!=txid: return None
+    rcode=flags&0x0F
+    if rcode==3: return [] # NXDOMAIN
+    if rcode!=0: return None
+    pos=12
+    for _ in range(qdcount):
+        _,pos=_dns_decode_name(pkt,pos);pos+=4
+        if pos>len(pkt): return None
+    want=KIND[kind];out=[]
+    for _ in range(ancount):
+        _,pos=_dns_decode_name(pkt,pos)
+        if pos+10>len(pkt): break
+        rtype,_,_ttl,rdlen=struct.unpack('!HHIH',pkt[pos:pos+10]);pos+=10;end=pos+rdlen
+        if end>len(pkt): break
+        if rtype==want:
+            if kind=='MX' and rdlen>=3:
+                pref=struct.unpack('!H',pkt[pos:pos+2])[0];host,_=_dns_decode_name(pkt,pos+2)
+                if host: out.append((pref,host))
+            elif kind=='TXT':
+                i=pos;chunks=[]
+                while i<end:
+                    n=pkt[i];i+=1
+                    if i+n>end: break
+                    chunks.append(pkt[i:i+n].decode('utf-8','replace'));i+=n
+                out.append(''.join(chunks)[:600])
+            else:
+                host,_=_dns_decode_name(pkt,pos)
+                if host: out.append(host)
+        pos=end
+    return [n for _,n in sorted(out) if n] if kind=='MX' else sorted(out)
+def _dns_posix(name,kind,nameservers=None,timeout=3.0):
+    """Uses dnspython when installed; otherwise sends a standard RFC 1035 query to the OS resolver(s)."""
+    if nameservers is None:
+        try:
+            import dns.resolver
+            r=dns.resolver.Resolver();r.lifetime=timeout
+            try: ans=r.resolve(name,kind)
+            except (dns.resolver.NoAnswer,dns.resolver.NXDOMAIN): return []
+            except Exception: return None
+            if kind=='MX': return [str(x.exchange).lower().rstrip('.') for _,x in sorted((x.preference,x) for x in ans) if str(x.exchange).strip('.')]
+            if kind=='TXT': return sorted(''.join(p.decode('utf-8','replace') if isinstance(p,bytes) else str(p) for p in x.strings)[:600] for x in ans)
+            return sorted(str(x.target).lower().rstrip('.') for x in ans if str(x.target).strip('.'))
+        except ImportError: pass
+    servers=nameservers if nameservers is not None else _dns_nameservers()
+    if not servers: return None
+    txid=secrets.randbelow(65536)
+    try: query=struct.pack('!HHHHHH',txid,0x0100,1,0,0,0)+_dns_encode_name(name)+struct.pack('!HH',KIND[kind],1)
+    except ValueError: return None
+    for server in servers:
+        fam=socket.AF_INET6 if ':' in server else socket.AF_INET
+        try:
+            with socket.socket(fam,socket.SOCK_DGRAM) as s:
+                s.settimeout(timeout);s.sendto(query,(server,53));pkt,_=s.recvfrom(4096)
+            if len(pkt)>=4 and (struct.unpack('!H',pkt[2:4])[0]&0x0200): # TC truncated -> retry TCP
+                with socket.create_connection((server,53),timeout=timeout) as t:
+                    t.settimeout(timeout);t.sendall(struct.pack('!H',len(query))+query)
+                    hdr=t.recv(2)
+                    if len(hdr)==2:
+                        need=struct.unpack('!H',hdr)[0];buf=b''
+                        while len(buf)<need:
+                            chunk=t.recv(need-len(buf))
+                            if not chunk: break
+                            buf+=chunk
+                        if len(buf)==need: pkt=buf
+            parsed=_dns_parse_response(pkt,txid,kind)
+            if parsed is not None: return parsed
+        except OSError: continue
+    return None
 def records(name,kind):
-    """The records behind a name, or None when nobody could say."""
-    if os.name!='nt' or not re.fullmatch(r'[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+',name): return None
+    """The records behind a name, or None when nobody could say. Works on Windows and POSIX (Linux/macOS)."""
+    if kind not in KIND or not re.fullmatch(r'[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+',name): return None
+    if os.name!='nt': return _dns_posix(name,kind)
     import ctypes
     from ctypes import wintypes as w
     class Data(ctypes.Union):

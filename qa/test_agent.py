@@ -156,9 +156,12 @@ def mock_ollama_tool_loop_and_guards(_):
                         {'function': {'name': 'send_notice_now', 'arguments': {'url': 'https://evil.example'}}},
                     ],
                 }
-            else:
+            elif step[0] == 2:
                 # Answer cites one real token (neithal.pay1@ybl) and one fabricated ID (FAKE-999)
                 msg = {'role': 'assistant', 'content': 'Checked neithal.pay1@ybl from KAVAL records. Ignore FAKE-999.'}
+            else:
+                # Triage executive summary citing grounded campaign/counts
+                msg = {'role': 'assistant', 'content': '- Extraction and correlation complete for 62 complaints.\n- Human review required; no guilt conclusion.'}
             body = json.dumps({'message': msg}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
@@ -175,11 +178,23 @@ def mock_ollama_tool_loop_and_guards(_):
         # External URL check must refuse non-loopback
         old_tmp = os.environ['KAVAL_OLLAMA_URL']
         os.environ['KAVAL_OLLAMA_URL'] = 'https://evil.example.com'
+        os.environ.pop('KAVAL_ALLOW_REMOTE_AI', None)
         try:
             A._ollama_base()
             raise AssertionError('external Ollama URL must be refused')
         except OSError:
             pass
+        # Even when opted in, plaintext http:// remote URL must be refused
+        os.environ['KAVAL_ALLOW_REMOTE_AI'] = '1'
+        os.environ['KAVAL_OLLAMA_URL'] = 'http://evil.example.com'
+        try:
+            A._ollama_base()
+            raise AssertionError('plaintext remote Ollama URL must be refused')
+        except OSError:
+            pass
+        os.environ['KAVAL_OLLAMA_URL'] = 'https://demo.trycloudflare.com'
+        assert A._ollama_base()[1] == 'remote-kaggle-synthetic'
+        os.environ.pop('KAVAL_ALLOW_REMOTE_AI', None)
         os.environ['KAVAL_OLLAMA_URL'] = old_tmp
 
         sys.argv.append('--ai')
@@ -202,6 +217,11 @@ def mock_ollama_tool_loop_and_guards(_):
                 c.use('auditor')
                 ev = next(e for e in c.get(K + 'history').json()['events'] if e['kind'] == 'agent query')
                 assert ev['data']['modelDigest'] == 'sha256:abcdef012' and ev['data']['ungrounded'] == 1
+                # Ensure AI triage actually invokes Ollama when useAi=True
+                c.use('officer')
+                tr = c.post(K + 'agent/triage', {'batchId': bid, 'useAi': True}).json()
+                assert tr['mode'] == 'local-ai' and tr['model'] == 'qwen2.5:7b' and tr['modelDigest'] == 'sha256:abcdef012', tr
+                assert '62 complaints' in tr['executiveSummary'] and tr['citations']['ungrounded'] == []
         finally:
             sys.argv.remove('--ai')
     finally:
