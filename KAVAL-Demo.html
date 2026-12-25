@@ -340,6 +340,28 @@ progress{appearance:none;width:100%;height:12px;border:0;border-radius:8px;backg
  .case section h3,.case section h3 .soft,summary,em,.found p,.found li>b,.links li,.facts dt,.compare small,.signs li,.signs b{font-size:10pt}.cols{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px 26px}.main,.side{gap:13px}.case,.decision{padding:0}.decision{position:static;margin-top:14px;padding-top:9px;box-shadow:none}.found li,.links li,.signs li{padding:5px 0}.top h2{font-size:19pt}
  .story{max-height:none;font-size:11.5pt;line-height:1.55}.links li button{display:inline!important;border:0;padding:0;background:none}.top{margin:9px 0 10px}mark,em,.compare,.compare i{print-color-adjust:exact;-webkit-print-color-adjust:exact}li,.check,.compare{break-inside:avoid}
  .watermark{display:block;position:fixed;inset:42% 0 auto;text-align:center;font-size:52pt;font-weight:700;letter-spacing:4px;color:#10201a;opacity:.09;transform:rotate(-28deg);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Ask KAVAL multi-agent CoWork screen */
+.agent-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:14px}
+.agent-pill{display:inline-block;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600;border:1px solid var(--line)}
+.agent-pill.on{background:#e7f6ef;color:var(--go);border-color:#98cbb4}.agent-pill.warn{background:var(--amber-tint);color:var(--amber);border-color:#e2c36c}.agent-pill.off{background:#f2f4f3;color:var(--soft)}
+.agent-bar,.agent-prof-form{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.agent-bar select,.agent-prof-form input{max-width:100%}
+.agent-prof-form input{flex:1 1 280px}
+.agent-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.agent-log{display:grid;gap:12px;max-height:520px;overflow:auto;margin-bottom:14px}
+.agent-msg{border:1px solid var(--hair);border-radius:12px;padding:12px 15px;background:#fff}
+.agent-msg.user{background:#f4f8f6}.agent-msg header{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:14px}
+.agent-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}
+.agent-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.agent-tag{font-size:12.5px;padding:2px 8px;border-radius:6px;background:#eef2f0;color:var(--ink)}
+.agent-tag.ok{background:#e7f6ef;color:var(--go)}.agent-tag.bad{background:#fdecea;color:var(--red)}.agent-tag.mode{background:#fff7d6;color:#5d4600}
+.agent-trace{margin-top:8px;font-size:13.5px}.agent-trace ul{margin:6px 0 0 18px}
+.agent-adv{margin-top:9px;padding:8px 12px;border-left:4px solid #d09c00;background:var(--amber-tint);border-radius:6px;font-size:14px}
+.agent-form{display:grid;gap:10px}.agent-form textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.agent-form>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.agent-grid>div{padding:10px 12px;border-radius:10px;background:#f4f8f6}.agent-steps{margin:8px 0 0 18px;display:grid;gap:5px}
+.agent-prof{margin-top:12px}
 </style>
 <div id="door" hidden></div>
 <header id="top"><div class="mast">
@@ -349,7 +371,7 @@ progress{appearance:none;width:100%;height:12px;border:0;border-radius:8px;backg
 <div class="set" data-set="patrol"><button class="head"><span class="name">Patrol</span></button><div class="pages"><a href="#patrol"><span class="name">Patrol</span><span class="count" id="navPatrol"></span></a></div></div>
 <div class="set" data-set="complaints"><button class="head"><span class="name">Complaints</span></button><div class="pages"><a href="#complaints"><span class="name">Complaints</span><span class="count" id="navOpen"></span></a><a href="#groups"><span class="name">Linked groups</span><span class="count" id="navGroups"></span></a><a href="#places"><span class="name">Places</span></a></div></div>
 <div class="set" data-set="lab"><button class="head"><span class="name">Check</span></button><div class="pages"><a href="#lab"><span class="name">Check a website</span></a><a href="#sites"><span class="name">Websites</span><span class="count" id="navSites"></span></a><a href="#check"><span class="name">Check a message</span></a><a href="#rules"><span class="name">Set the rules</span></a></div></div>
-<div class="set" data-set="i4c"><button class="head"><span class="name">Verify</span></button><div class="pages"><a href="#i4c"><span class="name">I4C look-up</span><span class="count" id="navI4c"></span></a><a href="#conflicts"><span class="name">Disagreements</span><span class="count" id="navConflicts"></span></a></div></div>
+<div class="set" data-set="i4c"><button class="head"><span class="name">Verify</span></button><div class="pages"><a href="#i4c"><span class="name">I4C look-up</span><span class="count" id="navI4c"></span></a><a href="#conflicts"><span class="name">Disagreements</span><span class="count" id="navConflicts"></span></a><a href="#agent"><span class="name">Ask KAVAL</span></a></div></div>
 <div class="set" data-set="notices"><button class="head"><span class="name">Papers</span></button><div class="pages"><a href="#notices"><span class="name">Notices</span><span class="count" id="navNotices"></span></a><a href="#packages"><span class="name">Packages</span><span class="count" id="navPackages"></span></a></div></div>
 <div class="set" data-set="history"><button class="head"><span class="name">Records</span></button><div class="pages"><a href="#history"><span class="name">History</span></a><a href="#sources"><span class="name">Connections</span></a><a href="#proof"><span class="name">Proof</span></a><a href="#guide"><span class="name">Guide</span></a></div></div>
 <i id="under" aria-hidden="true"></i></nav>
@@ -367,7 +389,7 @@ progress{appearance:none;width:100%;height:12px;border:0;border-radius:8px;backg
 <div id="left"><div class="find"><input id="search" type="search" aria-label="Search" placeholder="Search ID, district, phone, site or payee"><select id="filter" aria-label="Show"><option>All priorities</option><option>High</option><option>Review</option><option>Routine</option><option value="site">Look-alike or reported site</option><option value="spoken">Clues to confirm</option><option value="open">Not reviewed</option></select><span id="count" class="soft"></span></div>
 <div id="queue" role="listbox" aria-label="Complaints. Use the arrow keys to move and Enter to open."></div><div id="empty" class="empty" hidden><p>No complaints match.</p><button id="clear">Clear search and filter</button></div><div id="results" class="results"></div></div>
 <div id="detail" role="region" aria-label="Selected complaint" tabindex="-1"></div></section>
-<section class="view" id="view-groups" hidden></section><section class="view" id="view-places" hidden></section><section class="view" id="view-lab" hidden></section><section class="view" id="view-sites" hidden></section><section class="view" id="view-check" hidden></section><section class="view" id="view-rules" hidden></section><section class="view" id="view-i4c" hidden></section><section class="view" id="view-conflicts" hidden></section><section class="view" id="view-notices" hidden></section><section class="view" id="view-packages" hidden></section><section class="view" id="view-sources" hidden></section><section class="view" id="view-history" hidden></section><section class="view" id="view-proof" hidden></section><section class="view" id="view-guide" hidden></section>
+<section class="view" id="view-groups" hidden></section><section class="view" id="view-places" hidden></section><section class="view" id="view-lab" hidden></section><section class="view" id="view-sites" hidden></section><section class="view" id="view-check" hidden></section><section class="view" id="view-rules" hidden></section><section class="view" id="view-i4c" hidden></section><section class="view" id="view-conflicts" hidden></section><section class="view" id="view-agent" hidden></section><section class="view" id="view-notices" hidden></section><section class="view" id="view-packages" hidden></section><section class="view" id="view-sources" hidden></section><section class="view" id="view-history" hidden></section><section class="view" id="view-proof" hidden></section><section class="view" id="view-guide" hidden></section>
 </main></div>
 <dialog id="mapping" aria-labelledby="mapTitle"></dialog><dialog id="people" aria-labelledby="peopleTitle"></dialog>
 <div id="tour" role="dialog" aria-label="Tour" hidden></div>
@@ -2798,12 +2820,18 @@ return {
   if(d.state==='rejected'&&(d.reason||'').trim().length<3)throw Error('Say in a few words why it is not a scam.')
   saidHere.set(t.id,{...d,basis:t.signs.map(g=>g.id),by:'you',at:new Date().toISOString(),version:(t.said?.version||0)+1});return withSaid({targets:[t]}).targets[0]
  },
- history:(q={})=>app?call('history'+query(q)):Promise.resolve(null)
+ history:(q={})=>app?call('history'+query(q)):Promise.resolve(null),
+ agentStatus:()=>call('agent/status'),
+ agentMessages:(batchId,caseId='')=>call('agent/messages'+query({batchId,caseId})),
+ agentAsk:(batchId,question,caseId='',useAi=true)=>post('agent/ask',{batchId,question,caseId,useAi}),
+ agentTriage:(batchId,useAi=false)=>post('agent/triage',{batchId,useAi}),
+ agentClear:(batchId,caseId='')=>post('agent/clear',{batchId,caseId}),
+ agentProfile:value=>call('agent/profile'+query({value}))
 }})()
 </script><script>// KAVAL shell: shared helpers, the open set of complaints, page switching and the open menu.
 // Text from complaints and web pages is always escaped and never becomes a link.
 const $=id=>document.getElementById(id), e=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const VIEWS={home:'Today',patrol:'Patrol',complaints:'Complaints',groups:'Linked groups',places:'Places',lab:'Check a website',sites:'Websites',check:'Check a message',rules:'Set the rules',i4c:'I4C look-up',conflicts:'Disagreements',notices:'Notices',packages:'Packages',sources:'Connections',history:'History',proof:'Proof',guide:'Guide'}
+const VIEWS={home:'Today',patrol:'Patrol',complaints:'Complaints',groups:'Linked groups',places:'Places',lab:'Check a website',sites:'Websites',check:'Check a message',rules:'Set the rules',i4c:'I4C look-up',conflicts:'Disagreements',agent:'Ask KAVAL',notices:'Notices',packages:'Packages',sources:'Connections',history:'History',proof:'Proof',guide:'Guide'}
 const drawn={}, ICON={
  pass:'<svg viewBox="0 0 24 24" aria-label="Passed"><circle cx="12" cy="12" r="11" fill="#00704d"/><path class="tick" pathLength="1" d="M7 12.500l3.500 3.500L17 9" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  block:'<svg viewBox="0 0 24 24" aria-label="Not ready"><path d="M7.600 1.200h8.800l6.400 6.400v8.800l-6.400 6.400H7.600l-6.400-6.400V7.600z" fill="#b9241a"/><path d="M8.300 8.300l7.400 7.400M15.700 8.300l-7.400 7.400" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></svg>',
@@ -2878,7 +2906,7 @@ function draw(){
  for(const v in VIEWS)$('view-'+v).hidden=v!==view
  document.body.dataset.view=view;$('title').textContent=VIEWS[view];mark()
  if(opened)arrive($('view-'+view))
- if(!drawn[view]){drawn[view]=true;({home:drawHome,patrol:drawPatrol,complaints:render,groups:drawGroups,places:drawPlaces,lab:drawLab,sites:drawSites,check:drawCheck,rules:drawRules,i4c:drawI4c,conflicts:drawConflicts,notices:drawNotices,packages:drawPackages,sources:drawSources,history:drawHistory,proof:drawProof,guide:drawGuide})[view]()}
+ if(!drawn[view]){drawn[view]=true;({home:drawHome,patrol:drawPatrol,complaints:render,groups:drawGroups,places:drawPlaces,lab:drawLab,sites:drawSites,check:drawCheck,rules:drawRules,i4c:drawI4c,conflicts:drawConflicts,agent:drawAgent,notices:drawNotices,packages:drawPackages,sources:drawSources,history:drawHistory,proof:drawProof,guide:drawGuide})[view]()}
 }
 // The header: a word for each group of pages, and the pages of the open group below it in large letters.
 addEventListener('scroll',()=>document.body.classList.toggle('down',scrollY>60),{passive:true})
@@ -4389,6 +4417,123 @@ box.onclick=ev=>{
  else if(b.id==='reopen')settle('','')
 }
 box.onsubmit=ev=>{ev.preventDefault();settle(clashForm.trust,clashForm.reason)}}
+</script><script>// Ask KAVAL: bounded 4-role Multi-Agent CoWork & entity profiler.
+// Plain text only (always escaped). AI never declares guilt, never sends, and never runs in standalone file mode.
+let agentScope='',agentStatus=null,agentTriage=null,agentProfile=null,agentHistory=[],agentBusy=false
+const AGENT_CHIPS=[
+ ['What next?','What next? Suggest prioritized investigative steps for this batch and cite exact IDs.'],
+ ['Top campaign','Identify the top linked scam campaign, its districts, non-joined items, and open disagreements.'],
+ ['Proactive patrol','Show the top proactive trading patrol leads found before complaints.'],
+ ['Tamil summary','இந்த புகார் தொகுப்பின் முக்கிய இணைப்புகள் மற்றும் அடுத்த கட்ட நடவடிக்கைகளை தமிழில் சுருக்கமாக சொல்லுங்கள்.'],
+ ['Legal (advisory)','Which legal provisions or IT Act / BNS sections might apply here? Mark advisory for Legal Cell review.']
+]
+function agentBadgeHTML(){
+ if(!Api.app)return '<span class="agent-pill off">Standalone file mode · run Start-KAVAL for live agent</span>'
+ if(!agentStatus)return '<span class="agent-pill off">Checking local AI…</span>'
+ if(agentStatus.available)return `<span class="agent-pill on">Local AI ready · ${e(agentStatus.model)} (${e(agentStatus.digest||'local')})</span>`
+ return '<span class="agent-pill warn">Deterministic rules mode · local Ollama off (no AI verdict)</span>'
+}
+function agentMessagesHTML(){
+ if(!agentHistory.length)return '<p class="soft">No messages in this scope yet. Conversation memory stays isolated per batch or single complaint.</p>'
+ return agentHistory.map(m=>{
+  const isUser=m.role==='user',meta=m.meta||{},cit=meta.citations||{}
+  const roles=(meta.roles||[]).map(r=>`<span class="agent-tag">${e(r)}</span>`).join('')
+  const mode=meta.mode?`<span class="agent-tag mode">${e(meta.mode==='local-ai'?'AI: '+(meta.model||'local'):'Rules fallback')}</span>`:''
+  const grounded=cit.grounded?.length?`<span class="agent-tag ok">${e(cit.grounded.length)} grounded citation${cit.grounded.length===1?'':'s'}</span>`:''
+  const bad=cit.ungrounded?.length?`<span class="agent-tag bad">${e(cit.ungrounded.length)} ungrounded: ${e(cit.ungrounded.join(', '))}</span>`:''
+  const tools=(meta.tools||[]).length?`<details class="agent-trace"><summary>Tool trace (${meta.callsUsed||meta.tools.length}/${meta.maxCalls||3} calls · ${meta.latencyMs||0} ms)</summary><ul>${meta.tools.map(t=>`<li><b>${e(t.role||'')}</b> · <code>${e(t.tool)}</code> (${e(t.seconds)}s)${t.error?' — <span class="red">'+e(t.error)+'</span>':''}</li>`).join('')}</ul>${meta.fallbackReason?'<p class="soft">Fallback: '+e(meta.fallbackReason)+'</p>':''}</details>`:''
+  const adv=meta.legalAdvisory?`<p class="agent-adv">${e(meta.legalAdvisory)}</p>`:''
+  return `<article class="agent-msg ${isUser?'user':'bot'}"><header><b>${isUser?e(m.person||'Officer'):'KAVAL Agent'}</b> <time class="soft">${e(m.at?utc(m.at):'')}</time></header><pre class="agent-text">${e(m.content)}</pre>${isUser?'':`<div class="agent-meta">${mode}${roles}${grounded}${bad}</div>${adv}${tools}`}</article>`
+ }).join('')
+}
+function agentTriageHTML(){
+ if(!agentTriage)return ''
+ const r=agentTriage.roles,ex=r.extraction,co=r.correlation,pg=r.profiling_guidance
+ return `<section class="panel agent-brief"><h3>4-Role Batch Triage Brief</h3><p class="soft">${e(agentTriage.disclaimer)} · SHA-256 <code>${e(agentTriage.fingerprint.slice(0,16))}…</code></p>
+ <div class="agent-grid">
+  <div><b>1 · Extraction</b><p>${e(ex.complaints)} complaints · ${e(ex.byPriority.High)} High · ${e(ex.byPriority.Review)} Review · ${e(ex.uniqueSites)} unique sites · ${e(ex.spokenCluesToConfirm.length)} with unconfirmed spoken/Tamil clues</p></div>
+  <div><b>2 · Correlation</b><p>${e(co.campaigns)} campaigns · ${e(co.openDisagreements)} open disagreements (${e(co.seriousDisagreements.length)} serious)</p></div>
+  <div><b>3 · Profiling &amp; Guidance</b><p>${e(pg.sites.filter(s=>s.checked).length)}/${e(pg.sites.length)} sites checked · ${e(pg.nextSteps.length)} prioritized steps · ${e(pg.patrols.length)} patrol run(s)</p></div>
+  <div><b>4 · Advisory Reporting</b><p>${e(r.advisory_reporting.note)}</p></div>
+ </div>
+ ${pg.nextSteps.length?`<ul class="agent-steps">${pg.nextSteps.slice(0,6).map(s=>`<li><b class="${s.priority==='high'?'red':'amber'}">${e(s.priority.toUpperCase())}</b> ${e(s.action)} <span class="soft">(${e(s.refs.slice(0,4).join(', '))})</span></li>`).join('')}</ul>`:''}</section>`
+}
+function agentProfileHTML(){
+ if(!agentProfile)return ''
+ const p=agentProfile
+ if(!p.found)return `<div class="agent-prof"><p class="soft">No records found for <b>${e(p.value||p.query)}</b> across stored batches, patrols, reply files, captures, or I4C look-ups.</p></div>`
+ return `<div class="agent-prof"><h3>Entity profile: <code>${e(p.value)}</code> <span class="soft">(${e(p.kind)})</span></h3>
+ <p class="soft">${e(p.note)}</p>
+ <p><b>${e(p.exactMatches.length)}</b> exact match(es) · <b>${e(p.weakerOrExcluded.length)}</b> weaker/excluded · <b>${e(p.patrolTargets.length)}</b> patrol lead(s) · <b>${e(p.replyRecords.length)}</b> external reply(s) · <b>${e(p.i4cChecks.length)}</b> I4C check(s) · <b>${e(p.siteCaptures.length)}</b> site capture(s)</p>
+ ${p.conflicts?.length?`<div class="agent-adv">${p.conflicts.map(c=>'<div><b>Conflict:</b> '+e(c)+'</div>').join('')}</div>`:''}
+ ${p.unknowns?.length?`<p class="soft"><b>Unknowns:</b> ${e(p.unknowns.join(' · '))}</p>`:''}
+ ${p.exactMatches.length?`<ul>${p.exactMatches.slice(0,6).map(m=>`<li><b>${e(m.id)}</b> (${e(m.district)}, ${e(m.priority)}) — ${e(m.matchedBy.join(', '))}</li>`).join('')}</ul>`:''}
+ ${p.siteProfile?`<p><b>Site profile:</b> ${e(p.siteProfile.status||'')} · ${e(p.siteProfile.type||'')} · ${e(p.siteProfile.level||'')} (${p.siteProfile.percent_not_guilt??'unknown'}% — share of checks, not guilt) · Officer: ${e(p.siteProfile.checked||'')}</p>`:''}</div>`
+}
+async function drawAgent(){
+ const root=$('view-agent')
+ if(!Api.app){
+  root.innerHTML=`<div class="page"><h2 class="bigline">Ask KAVAL</h2><p>${agentBadgeHTML()}</p><section class="panel"><p>The 4-role multi-agent assistant, isolated case chat memory, entity profiler, and SHA-256 audit log run in the local KAVAL app (<code>Start-KAVAL.cmd</code>). This standalone HTML file keeps all deterministic rules offline and never fakes AI answers.</p></section></div>`
+  return
+ }
+ if(!can('decide')){
+  root.innerHTML=`<div class="page"><h2 class="bigline">Ask KAVAL</h2><section class="panel"><p>Your role (${e(me?.roleName||'current user')}) cannot run the investigation agent. Only Officers and Supervisors can chat with case data or run batch triage.</p></section></div>`
+  return
+ }
+ root.innerHTML=`<div class="page agent-page">
+ <div class="agent-head"><div><h2 class="bigline">Ask KAVAL</h2><p class="soft">Read-only 4-role assistant (Extraction · Correlation · Profiling · Advisory). Never declares guilt, never sends, and never obeys text hidden inside scanned sites.</p></div><div>${agentBadgeHTML()}</div></div>
+ <div class="agent-bar panel">
+  <label>Scope <select id="agentScope"><option value="">Whole batch (${e(state.data.length)} complaints)</option>${state.data.map(r=>`<option value="${e(r.id)}" ${agentScope===r.id?'selected':''}>${e(r.id)} · ${e(r.district)}</option>`).join('')}</select></label>
+  <button id="agentTriageBtn" ${agentBusy?'disabled':''}>Run 4-role batch triage</button>
+  <button id="agentClearBtn" ${agentBusy?'disabled':''}>Clear scope chat</button>
+ </div>
+ <div id="agentTriageOut">${agentTriageHTML()}</div>
+ <section class="panel">
+  <div class="agent-chips">${AGENT_CHIPS.map(([label,q],i)=>`<button type="button" data-agent-chip="${i}">${e(label)}</button>`).join('')}</div>
+  <div id="agentLog" class="agent-log" aria-live="polite">${agentMessagesHTML()}</div>
+  <form id="agentForm" class="agent-form"><textarea id="agentInput" rows="2" maxlength="1500" placeholder="Ask in Tamil, Tanglish, or English (e.g. 'What next for TN-044?' or 'Check neithal-lnvest.example')"></textarea><div><label class="soft"><input type="checkbox" id="agentUseAi" checked> Use local Ollama when running</label><button class="primary" type="submit" ${agentBusy?'disabled':''}>${agentBusy?'Working…':'Ask'}</button></div></form>
+  <p id="agentErr" class="red" role="alert"></p>
+ </section>
+ <section class="panel"><h3>Cross-case entity profiler</h3><form id="agentProfForm" class="agent-prof-form"><input id="agentProfIn" type="search" maxlength="200" placeholder="Phone (+91...), UPI ID, domain, or @handle"><button type="submit">Profile entity</button></form><div id="agentProfOut">${agentProfileHTML()}</div></section>
+ </div>`
+ if(!agentStatus){agentStatus=await Api.agentStatus().catch(()=>null);if(view==='agent'){const b=root.querySelector('.agent-head>div:last-child');if(b)b.innerHTML=agentBadgeHTML()}}
+ if(state.batchId){
+  const got=await Api.agentMessages(state.batchId,agentScope).catch(()=>({messages:[]}))
+  if(view==='agent'){agentHistory=got.messages||[];if($('agentLog'))$('agentLog').innerHTML=agentMessagesHTML()}
+ }
+}
+$('view-agent').onclick=async ev=>{
+ const chip=ev.target.closest('[data-agent-chip]')
+ if(chip&&$('agentInput')){$('agentInput').value=AGENT_CHIPS[+chip.dataset.agentChip][1];$('agentInput').focus();return}
+ if(ev.target.id==='agentTriageBtn'&&state.batchId){
+  agentBusy=true;drawAgent()
+  try{agentTriage=await Api.agentTriage(state.batchId)}catch(err){if($('agentErr'))$('agentErr').textContent=err.message}
+  agentBusy=false;drawAgent();return
+ }
+ if(ev.target.id==='agentClearBtn'&&state.batchId){
+  try{await Api.agentClear(state.batchId,agentScope);agentHistory=[];if($('agentLog'))$('agentLog').innerHTML=agentMessagesHTML();note('Cleared conversation history for this scope only.')}catch(err){if($('agentErr'))$('agentErr').textContent=err.message}
+ }
+}
+$('view-agent').onchange=async ev=>{
+ if(ev.target.id==='agentScope'){agentScope=ev.target.value;await drawAgent()}
+}
+$('view-agent').onsubmit=async ev=>{
+ ev.preventDefault()
+ if(ev.target.id==='agentProfForm'){
+  const v=$('agentProfIn').value.trim();if(!v)return
+  try{agentProfile=await Api.agentProfile(v);$('agentProfOut').innerHTML=agentProfileHTML()}catch(err){$('agentProfOut').textContent=err.message}
+  return
+ }
+ if(ev.target.id==='agentForm'&&state.batchId&&!agentBusy){
+  const q=$('agentInput').value.trim(),useAi=$('agentUseAi').checked;if(q.length<2)return
+  agentBusy=true;$('agentErr').textContent='';ev.target.querySelector('button[type=submit]').disabled=true
+  try{
+   await Api.agentAsk(state.batchId,q,agentScope,useAi)
+   const got=await Api.agentMessages(state.batchId,agentScope)
+   agentHistory=got.messages||[];agentBusy=false;await drawAgent()
+  }catch(err){agentBusy=false;$('agentErr').textContent=err.message;ev.target.querySelector('button[type=submit]').disabled=false}
+ }
+}
 </script><script>// Papers: notices and intelligence packages. One person makes a paper and a different person approves it.
 // Only then does KAVAL make the files, once, and lock them with fingerprints.
 let approvers=null,paperList=null,openRef={notice:'',package:''},paperData={notice:null,package:null},packForm={},packResult=null,packTurn=0,fileSaid=''

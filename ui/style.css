@@ -337,3 +337,25 @@ progress{appearance:none;width:100%;height:12px;border:0;border-radius:8px;backg
  .case section h3,.case section h3 .soft,summary,em,.found p,.found li>b,.links li,.facts dt,.compare small,.signs li,.signs b{font-size:10pt}.cols{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px 26px}.main,.side{gap:13px}.case,.decision{padding:0}.decision{position:static;margin-top:14px;padding-top:9px;box-shadow:none}.found li,.links li,.signs li{padding:5px 0}.top h2{font-size:19pt}
  .story{max-height:none;font-size:11.5pt;line-height:1.55}.links li button{display:inline!important;border:0;padding:0;background:none}.top{margin:9px 0 10px}mark,em,.compare,.compare i{print-color-adjust:exact;-webkit-print-color-adjust:exact}li,.check,.compare{break-inside:avoid}
  .watermark{display:block;position:fixed;inset:42% 0 auto;text-align:center;font-size:52pt;font-weight:700;letter-spacing:4px;color:#10201a;opacity:.09;transform:rotate(-28deg);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Ask KAVAL multi-agent CoWork screen */
+.agent-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:14px}
+.agent-pill{display:inline-block;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600;border:1px solid var(--line)}
+.agent-pill.on{background:#e7f6ef;color:var(--go);border-color:#98cbb4}.agent-pill.warn{background:var(--amber-tint);color:var(--amber);border-color:#e2c36c}.agent-pill.off{background:#f2f4f3;color:var(--soft)}
+.agent-bar,.agent-prof-form{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.agent-bar select,.agent-prof-form input{max-width:100%}
+.agent-prof-form input{flex:1 1 280px}
+.agent-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.agent-log{display:grid;gap:12px;max-height:520px;overflow:auto;margin-bottom:14px}
+.agent-msg{border:1px solid var(--hair);border-radius:12px;padding:12px 15px;background:#fff}
+.agent-msg.user{background:#f4f8f6}.agent-msg header{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:14px}
+.agent-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}
+.agent-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.agent-tag{font-size:12.5px;padding:2px 8px;border-radius:6px;background:#eef2f0;color:var(--ink)}
+.agent-tag.ok{background:#e7f6ef;color:var(--go)}.agent-tag.bad{background:#fdecea;color:var(--red)}.agent-tag.mode{background:#fff7d6;color:#5d4600}
+.agent-trace{margin-top:8px;font-size:13.5px}.agent-trace ul{margin:6px 0 0 18px}
+.agent-adv{margin-top:9px;padding:8px 12px;border-left:4px solid #d09c00;background:var(--amber-tint);border-radius:6px;font-size:14px}
+.agent-form{display:grid;gap:10px}.agent-form textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.agent-form>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.agent-grid>div{padding:10px 12px;border-radius:10px;background:#f4f8f6}.agent-steps{margin:8px 0 0 18px;display:grid;gap:5px}
+.agent-prof{margin-top:12px}

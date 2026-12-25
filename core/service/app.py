@@ -7,7 +7,7 @@ from fastapi import FastAPI,File,Form,Request,UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse,HTMLResponse,JSONResponse,RedirectResponse,Response
 from pydantic import BaseModel,Field
-from . import checks,daily,desk,lab,notices,patrols,people,practice_sites,reader,rules,sheets,sites
+from . import agent,checks,daily,desk,lab,notices,patrols,people,practice_sites,reader,rules,sheets,sites
 from .desk import need
 from .store import Conflict,Store,now
 ROOT=Path(__file__).resolve().parents[2];VERSION='7.0'
@@ -182,7 +182,10 @@ def create(data):
         return Response(z,media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="KAVAL-{re.sub(chr(91)+"^A-Za-z0-9_-]","_",id)[:60]}-evidence.zip"'})
     desk.add(app,store,shots,data/'papers',key,load,record,gate)
     def forget(id): analysed.pop(id,None);app.state.forget_site_index(id)
-    checks.add(app,store,shots,data,load,record,forget);app.state.timed=sites.add(app,store,shots,data,load,sites_of);app.state.end_patrols,known=patrols.add(app,store,data,load);app.state.daily=daily.add(app,store,data,known)
+    def _agent_gate(d, approver):
+        return gate(d, 'KAVAL Agent (read-only check)', approver)
+    app.state._agent_gate=_agent_gate
+    checks.add(app,store,shots,data,load,record,forget);app.state.timed=sites.add(app,store,shots,data,load,sites_of);app.state.end_patrols,known=patrols.add(app,store,data,load);app.state.daily=daily.add(app,store,data,known);agent.add(app,store,data,load,record,sites_of)
     @app.get('/')
     def home(): return RedirectResponse('/ui/index.html')
     @app.get('/ui/index.html')

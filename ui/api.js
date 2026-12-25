@@ -161,5 +161,11 @@ return {
   if(d.state==='rejected'&&(d.reason||'').trim().length<3)throw Error('Say in a few words why it is not a scam.')
   saidHere.set(t.id,{...d,basis:t.signs.map(g=>g.id),by:'you',at:new Date().toISOString(),version:(t.said?.version||0)+1});return withSaid({targets:[t]}).targets[0]
  },
- history:(q={})=>app?call('history'+query(q)):Promise.resolve(null)
+ history:(q={})=>app?call('history'+query(q)):Promise.resolve(null),
+ agentStatus:()=>call('agent/status'),
+ agentMessages:(batchId,caseId='')=>call('agent/messages'+query({batchId,caseId})),
+ agentAsk:(batchId,question,caseId='',useAi=true)=>post('agent/ask',{batchId,question,caseId,useAi}),
+ agentTriage:(batchId,useAi=false)=>post('agent/triage',{batchId,useAi}),
+ agentClear:(batchId,caseId='')=>post('agent/clear',{batchId,caseId}),
+ agentProfile:value=>call('agent/profile'+query({value}))
 }})()

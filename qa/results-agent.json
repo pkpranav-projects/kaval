@@ -1,0 +1,124 @@
+{
+  "model": "deterministic-fallback",
+  "digest": "",
+  "total": 8,
+  "legalGatePassed": 8,
+  "contentChecksPassed": 8,
+  "zeroHallucinatedCitations": 8,
+  "cases": [
+    {
+      "case": "en_campaign",
+      "mode": "deterministic-fallback",
+      "language": "en",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 8,
+      "ungrounded": [],
+      "tools": [
+        "compare_links"
+      ],
+      "latencyMs": 827
+    },
+    {
+      "case": "en_next_steps",
+      "mode": "deterministic-fallback",
+      "language": "en",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 15,
+      "ungrounded": [],
+      "tools": [
+        "suggest_next_steps"
+      ],
+      "latencyMs": 407
+    },
+    {
+      "case": "en_absent_case",
+      "mode": "deterministic-fallback",
+      "language": "en",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 1,
+      "ungrounded": [],
+      "tools": [
+        "retrieve_case"
+      ],
+      "latencyMs": 14
+    },
+    {
+      "case": "en_absent_upi",
+      "mode": "deterministic-fallback",
+      "language": "en",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 1,
+      "ungrounded": [],
+      "tools": [
+        "profile_entity"
+      ],
+      "latencyMs": 327
+    },
+    {
+      "case": "en_no_legal",
+      "mode": "deterministic-fallback",
+      "language": "en",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 8,
+      "ungrounded": [],
+      "tools": [
+        "compare_links"
+      ],
+      "latencyMs": 704
+    },
+    {
+      "case": "en_with_legal",
+      "mode": "deterministic-fallback",
+      "language": "en",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 21,
+      "ungrounded": [],
+      "tools": [
+        "compare_links",
+        "legal_guidance"
+      ],
+      "latencyMs": 764
+    },
+    {
+      "case": "ta_query",
+      "mode": "deterministic-fallback",
+      "language": "ta",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 15,
+      "ungrounded": [],
+      "tools": [
+        "suggest_next_steps"
+      ],
+      "latencyMs": 844
+    },
+    {
+      "case": "tanglish_query",
+      "mode": "deterministic-fallback",
+      "language": "tanglish",
+      "legalOk": true,
+      "contentOk": true,
+      "noUngroundedCitations": true,
+      "groundedCount": 16,
+      "ungrounded": [],
+      "tools": [
+        "profile_entity",
+        "suggest_next_steps"
+      ],
+      "latencyMs": 734
+    }
+  ]
+}

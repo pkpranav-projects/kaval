@@ -2,7 +2,7 @@
 import hashlib,json,re,sqlite3,threading,uuid
 from contextlib import contextmanager
 from datetime import datetime,timezone
-SCHEMA=5
+SCHEMA=6
 TABLES="""
 CREATE TABLE batches(id TEXT PRIMARY KEY,name TEXT NOT NULL,sheet TEXT NOT NULL,digest TEXT NOT NULL UNIQUE,created TEXT NOT NULL,warnings TEXT NOT NULL);
 CREATE TABLE records(batch TEXT NOT NULL REFERENCES batches(id),id TEXT NOT NULL,position INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(batch,id));
@@ -45,6 +45,11 @@ PATROLS="""
 CREATE TABLE patrols(id TEXT PRIMARY KEY,at TEXT NOT NULL,category TEXT NOT NULL,name TEXT NOT NULL,person TEXT NOT NULL,counts TEXT NOT NULL,data TEXT NOT NULL);
 CREATE TABLE finds(id TEXT PRIMARY KEY,version INTEGER NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);
 """
+# Version 6: per-batch, per-case isolated agent conversation history (FR-2.4, FR-11.1-11.3).
+AGENT="""
+CREATE TABLE agent_messages(id INTEGER PRIMARY KEY AUTOINCREMENT,batch TEXT NOT NULL,scope TEXT NOT NULL,person TEXT NOT NULL,role TEXT NOT NULL,content TEXT NOT NULL,meta TEXT NOT NULL,at TEXT NOT NULL);
+CREATE INDEX agent_scope ON agent_messages(batch,scope,id);
+"""
 class Conflict(Exception):
     def __init__(self,current): self.current=current
 def now(): return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
@@ -54,11 +59,11 @@ class Store:
         self.db=sqlite3.connect(path,check_same_thread=False,isolation_level=None);self.db.row_factory=sqlite3.Row;self.lock=threading.RLock()
         self.db.execute('PRAGMA foreign_keys=ON');self.db.execute('PRAGMA journal_mode=WAL')
         v=self.db.execute('PRAGMA user_version').fetchone()[0]
-        if v==0: self.db.executescript('BEGIN;'+TABLES+UPGRADE+MARKS+SITES+PATROLS+f'PRAGMA user_version={SCHEMA};COMMIT;')
-        elif v in (1,2,3,4):
+        if v==0: self.db.executescript('BEGIN;'+TABLES+UPGRADE+MARKS+SITES+PATROLS+AGENT+f'PRAGMA user_version={SCHEMA};COMMIT;')
+        elif v in (1,2,3,4,5):
             # Keep a full copy of the older file first, so nothing can be lost.
             copy=sqlite3.connect(f'{path}.before-v{v+1}');self.db.backup(copy);copy.close()
-            try: self.db.executescript('BEGIN;'+(UPGRADE if v==1 else '')+(MARKS if v<3 else '')+(SITES if v<4 else '')+PATROLS+f'PRAGMA user_version={SCHEMA};COMMIT;')
+            try: self.db.executescript('BEGIN;'+(UPGRADE if v==1 else '')+(MARKS if v<3 else '')+(SITES if v<4 else '')+(PATROLS if v<5 else '')+AGENT+f'PRAGMA user_version={SCHEMA};COMMIT;')
             except sqlite3.Error:
                 if self.db.in_transaction: self.db.execute('ROLLBACK')
                 raise
@@ -235,6 +240,21 @@ class Store:
             r=db.execute('SELECT host,seen FROM alerts WHERE id=?',(id,)).fetchone()
             if not r: raise KeyError(id)
             if not r['seen']: self._event('alert read',{'alert':id,'site':r['host']},by);db.execute('UPDATE alerts SET seen=? WHERE id=?',(by['name'],id))
+    # ---- Agentic investigation chat history, strictly isolated by (batch, scope) ----
+    def add_agent_message(self,batch,scope,role,content,meta=None,by=None):
+        with self.change() as db:
+            at=now()
+            cur=db.execute('INSERT INTO agent_messages(batch,scope,person,role,content,meta,at) VALUES(?,?,?,?,?,?,?)',(batch,scope,by['name'] if by else '',role,content,json.dumps(meta or {},ensure_ascii=False),at))
+            return {'id':cur.lastrowid,'batch':batch,'scope':scope,'person':by['name'] if by else '','role':role,'content':content,'meta':meta or {},'at':at}
+    def agent_messages(self,batch,scope,limit=40):
+        with self.lock:
+            rows=self.db.execute('SELECT * FROM agent_messages WHERE batch=? AND scope=? ORDER BY id DESC LIMIT ?',(batch,scope,max(1,min(limit,200)))).fetchall()
+        return [{**dict(r),'meta':json.loads(r['meta'])} for r in reversed(rows)]
+    def clear_agent_messages(self,batch,scope,by):
+        with self.change() as db:
+            n=db.execute('DELETE FROM agent_messages WHERE batch=? AND scope=?',(batch,scope)).rowcount
+            self._event('agent history cleared',{'batch':batch,'scope':scope,'removed':n},by)
+            return n
     def captures(self,host=None):
         q,a=('SELECT data FROM captures WHERE host=? ORDER BY at DESC',(host,)) if host else ('SELECT data FROM captures ORDER BY at DESC LIMIT 50',())
         with self.lock: return [json.loads(r['data']) for r in self.db.execute(q,a)]
