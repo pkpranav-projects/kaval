@@ -49,7 +49,11 @@ class App:
         raise RuntimeError('The app did not start:\n'+(self.data/'server.log').read_text(encoding='utf8')[-2000:])
     def stop(self):
         # python.exe in a virtual environment starts a second process. Wait until that one has let go of the data too.
-        self.p.terminate();self.p.wait(10);self.log.close();f=self.data/'kaval.db'
+        self.p.terminate()
+        try: self.p.wait(5)
+        except subprocess.TimeoutExpired: self.p.kill();self.p.wait(5)
+        self.log.close();f=self.data/'kaval.db'
+        if os.name!='nt': return  # On Linux, TIME_WAIT makes bind() look busy briefly after the process has already exited.
         for _ in range(100):
             up=busy(self.port)
             try:

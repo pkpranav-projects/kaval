@@ -159,9 +159,12 @@ def mock_ollama_tool_loop_and_guards(_):
             elif step[0] == 2:
                 # Answer cites one real token (neithal.pay1@ybl) and one fabricated ID (FAKE-999)
                 msg = {'role': 'assistant', 'content': 'Checked neithal.pay1@ybl from KAVAL records. Ignore FAKE-999.'}
-            else:
+            elif step[0] == 3:
                 # Triage executive summary citing grounded campaign/counts
                 msg = {'role': 'assistant', 'content': '- Extraction and correlation complete for 62 complaints.\n- Human review required; no guilt conclusion.'}
+            else:
+                # Zero-tool hallucination attempt (e.g., 7B skipping tools on Tamil) must trigger deterministic fallback
+                msg = {'role': 'assistant', 'content': 'Guessed answer without any tool call.'}
             body = json.dumps({'message': msg}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
@@ -222,6 +225,9 @@ def mock_ollama_tool_loop_and_guards(_):
                 tr = c.post(K + 'agent/triage', {'batchId': bid, 'useAi': True}).json()
                 assert tr['mode'] == 'local-ai' and tr['model'] == 'qwen2.5:7b' and tr['modelDigest'] == 'sha256:abcdef012', tr
                 assert '62 complaints' in tr['executiveSummary'] and tr['citations']['ungrounded'] == []
+                # Ensure zero-tool LLM reply triggers deterministic fallback rather than trusting ungrounded prose
+                zt = c.post(K + 'agent/ask', {'batchId': bid, 'question': 'இந்த புகார் பற்றி அடுத்த நடவடிக்கை என்ன?', 'useAi': True}).json()
+                assert zt['mode'] == 'deterministic-fallback' and 'without calling any KAVAL evidence tool' in zt['fallbackReason'], zt
         finally:
             sys.argv.remove('--ai')
     finally:

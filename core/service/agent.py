@@ -61,7 +61,7 @@ SYSTEM_PROMPT = (
     "(4) Never declare guilt, never conclude multiple accounts belong to one person from one shared clue alone, "
     "never call an unchecked/unknown site 'safe', and never claim any notice or message was sent. "
     "(5) Do NOT raise legal sections or statutes unless the user explicitly asks for legal guidance; if legal guidance is returned by the tool, mark it advisory for Legal Cell review. "
-    "(6) Reply in the same language as the officer (Tamil, Tanglish, or English). Keep answers crisp and structured."
+    "(6) Reply in the same language as the officer (Tamil, Tanglish, or English). Use plain text only (no XML tags like <hostname> or <url>). Keep answers crisp and structured."
 )
 
 # Advisory legal mapping returned ONLY when explicitly requested (FR-10.1, FR-10.2).
@@ -405,7 +405,7 @@ def add(app, store, data, load, record, sites_of):
             'provisions': items,
         }
 
-    def _tools_for(batch, allow_legal):
+    def _tools_for(batch, allow_legal, default_case_id=''):
         batch_id = batch['batchId']
 
         def search_cases(query='', priority='', limit=8):
@@ -558,9 +558,14 @@ def add(app, store, data, load, record, sites_of):
                                        {'type': 'object', 'properties': {'case_id': {'type': 'string'}, 'url': {'type': 'string'}, 'ground': {'type': 'string'}, 'reference': {'type': 'string'}}, 'required': ['case_id', 'url']}),
         }
         if allow_legal:
+            def _legal_tool(case_id=''):
+                cid = _clip(case_id, 40).strip()
+                if default_case_id and (not cid or not any(r['id'] == cid for r in batch['rows'])):
+                    cid = default_case_id
+                return _legal_guidance(batch, cid)
             registry['legal_guidance'] = (
                 'advisory_reporting',
-                lambda case_id='': _legal_guidance(batch, _clip(case_id, 40).strip()),
+                _legal_tool,
                 'Return advisory-only legal provisions tied to observed signs. Subject to Legal Cell review.',
                 {'type': 'object', 'properties': {'case_id': {'type': 'string'}}},
             )
@@ -655,12 +660,17 @@ def add(app, store, data, load, record, sites_of):
 
         return '\n'.join(lines), trace, roles_used, blobs, legal_out
 
-    def _run_llm(batch, question, scope_history, registry, model, max_calls, allow_legal):
+    def _run_llm(batch, question, scope_history, registry, model, max_calls, allow_legal, case_id=''):
         ollama_tools = [
             {'type': 'function', 'function': {'name': name, 'description': desc, 'parameters': schema}}
             for name, (_, _, desc, schema) in registry.items()
         ]
-        sys_extra = " Legal provisions ARE explicitly requested: you may call legal_guidance and MUST mark results advisory." if allow_legal else " Do NOT mention legal sections/statutes (the officer did not request legal guidance)."
+        scope_note = f' Active complaint scope: "{case_id}". Pass case_id="{case_id}" to case-scoped tools unless the officer names a different valid complaint ID.' if case_id else ''
+        sys_extra = (
+            " Legal provisions ARE explicitly requested: you MUST call legal_guidance and mark results advisory."
+            if allow_legal else
+            " Do NOT mention legal sections/statutes (the officer did not request legal guidance)."
+        ) + scope_note
         messages = [{'role': 'system', 'content': SYSTEM_PROMPT + sys_extra}]
         for h in scope_history[-HISTORY_WINDOW:]:
             if h['role'] in ('user', 'assistant'):
@@ -721,6 +731,9 @@ def add(app, store, data, load, record, sites_of):
                 calls_used += 1
         if not answer:
             raise ValueError('Local AI returned an empty reply.')
+        # Grounding guard: never return an ungrounded zero-tool answer (e.g., if a 7B model skips tools in Tamil)
+        if not trace:
+            raise ValueError('Model answered without calling any KAVAL evidence tool; falling back to grounded rules.')
         # Enforce advisory disclaimer if legal tool was invoked
         if legal_out and 'advisory' not in answer.lower():
             answer += '\n\n' + legal_out['advisoryNotice']
@@ -783,7 +796,7 @@ def add(app, store, data, load, record, sites_of):
         lang = detect_language(d.question)
         allow_legal = legal_requested(d.question)
         history = store.agent_messages(d.batchId, scope, limit=HISTORY_WINDOW)
-        registry = _tools_for(batch, allow_legal)
+        registry = _tools_for(batch, allow_legal, default_case_id=case_id)
         model, digest, _ = _select_model() if d.useAi else (None, '', [])
         try:
             _, inference_target = _ollama_base()
@@ -792,7 +805,7 @@ def add(app, store, data, load, record, sites_of):
         mode, fallback_reason = 'deterministic-fallback', ''
         if d.useAi and model:
             try:
-                answer, trace, roles_used, blobs, legal_out = _run_llm(batch, d.question, history, registry, model, d.maxCalls, allow_legal)
+                answer, trace, roles_used, blobs, legal_out = _run_llm(batch, d.question, history, registry, model, d.maxCalls, allow_legal, case_id=case_id)
                 mode = 'remote-kaggle-synthetic' if inference_target == 'remote-kaggle-synthetic' else 'local-ai'
             except Exception as err:
                 fallback_reason = _clip(err, 220)
